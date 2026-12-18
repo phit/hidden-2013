@@ -527,6 +527,10 @@ void CHidden_Player::BecomeObserver( void )
 	if ( IsObserver() )
 		return;
 
+	if ( GetActiveWeapon() )
+		GetActiveWeapon()->Holster();
+	if ( CBaseViewModel *pVM = GetViewModel() )
+		pVM->AddEffects( EF_NODRAW );
 	RemoveAllItems( true );
 	State_Transition( STATE_OBSERVER_MODE );
 }
@@ -1428,6 +1432,15 @@ bool CHidden_Player::ClientCommand( const CCommand &args )
 	}
 	else if ( FStrEq( pszCmd, "changeclass" ) )
 	{
+		if ( iArg == -2 )
+		{
+			// Keep the current class; if none is set yet, default to Assault so a player
+			// who skips the class buttons can still spawn as a marine.
+			if ( m_iPlayerClass == HIDDEN_CLASS_NONE )
+				m_iPlayerClass = HIDDEN_CLASS_ASSAULT;
+			return true;
+		}
+
 		m_iPlayerClass = ( iArg >= 0 && iArg < HIDDEN_CLASS_COUNT ) ? iArg : HIDDEN_CLASS_NONE;
 		m_bReadyToPlay = true;
 		return true;
@@ -1448,19 +1461,22 @@ bool CHidden_Player::ClientCommand( const CCommand &args )
 	}
 	else if ( FStrEq( pszCmd, "primary" ) )
 	{
-		m_iPrimary = iArg;
+		if ( iArg != HIDDEN_LOADOUT_RANDOM || m_iPrimary < 0 || m_iPrimary >= HIDDEN_PRIMARY_COUNT )
+			m_iPrimary = iArg;
 		m_bReadyToPlay = true;
 		return true;
 	}
 	else if ( FStrEq( pszCmd, "secondary" ) )
 	{
-		m_iSecondary = iArg;
+		if ( iArg != HIDDEN_LOADOUT_RANDOM || m_iSecondary < 0 || m_iSecondary >= HIDDEN_SECONDARY_COUNT )
+			m_iSecondary = iArg;
 		m_bReadyToPlay = true;
 		return true;
 	}
 	else if ( FStrEq( pszCmd, "equip" ) )
 	{
-		m_iEquipment = iArg;
+		if ( iArg != HIDDEN_LOADOUT_RANDOM || m_iEquipment < 0 || m_iEquipment >= HIDDEN_EQUIPMENT_COUNT )
+			m_iEquipment = iArg;
 		m_bReadyToPlay = true;
 		return true;
 	}
@@ -1472,6 +1488,9 @@ bool CHidden_Player::ClientCommand( const CCommand &args )
 			ClientPrint( this, HUD_PRINTCENTER, "You will not spawn, use classmenu to pick a valid player" );
 			return true;
 		}
+
+		if ( m_iPlayerClass == HIDDEN_CLASS_NONE )
+			m_iPlayerClass = HIDDEN_CLASS_ASSAULT;
 
 		// Spectators join IRIS; the next round decides who is the Hidden.
 		if ( GetTeamNumber() == TEAM_SPECTATOR || GetTeamNumber() == TEAM_UNASSIGNED )
