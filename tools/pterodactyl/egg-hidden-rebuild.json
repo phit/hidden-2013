@@ -15,7 +15,7 @@
         "ghcr.io/ptero-eggs/games:source": "ghcr.io/ptero-eggs/games:source"
     },
     "file_denylist": [],
-    "startup": "if [ \"{{AUTO_UPDATE}}\" != \"0\" ]; then ./hidden_update.sh; fi; ./srcds_linux64 -game hidden2013 -console -port {{SERVER_PORT}} +ip 0.0.0.0 -strictportbind +maxplayers {{MAX_PLAYERS}} +map {{SRCDS_MAP}}",
+    "startup": "if [ \"{{AUTO_UPDATE}}\" != \"0\" ]; then ./hidden_update.sh; fi; LD_LIBRARY_PATH=\"$PWD/bin/linux64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\" ./srcds_linux64 -game hidden2013 -console -port {{SERVER_PORT}} +ip 0.0.0.0 -strictportbind +maxplayers {{MAX_PLAYERS}} +map {{SRCDS_MAP}}",
     "config": {
         "files": "{}",
         "startup": "{\n    \"done\": \"gameserver Steam ID\"\n}",

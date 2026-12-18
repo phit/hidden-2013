@@ -56,7 +56,4 @@ fi
 
 ninja -C "$dedicated_dir" -j"$(nproc)"
 
-# The 64-bit launcher SteamCMD's dedicated server lacks (srcds_hidden/srcds_main.cpp).
-g++ -O2 -Wall -o ../game/srcds_linux64 srcds_hidden/srcds_main.cpp -ldl
-
 popd

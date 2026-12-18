@@ -5,8 +5,7 @@ summary: Run a Hidden: Rebuild dedicated server on Windows or Linux: installing,
 
 A dedicated server runs on **Source SDK Base 2013 Dedicated Server** from
 [SteamCMD](https://developer.valvesoftware.com/wiki/SteamCMD) (app 244310), with Hidden: Rebuild's
-**server package** and Hidden: Source Beta 4b next to it. SteamCMD's server has the 64-bit engine but
-only 32-bit launchers, which can't load the mod; the server package brings the 64-bit launcher.
+**server package** and Hidden: Source Beta 4b next to it.
 
 1. Install the dedicated server:
 
@@ -21,10 +20,9 @@ only 32-bit launchers, which can't load the mod; the server package brings the 6
    has it). The server's folder then has:
 
    ```
-   bin/  hl2/  hl2mp/  platform/    from SteamCMD
-   hidden/                          Hidden: Source Beta 4b
-   hidden2013/                      Hidden: Rebuild
-   srcds_win64.exe or srcds_linux64 Hidden: Rebuild's 64-bit launcher
+   bin/  hl2/  hl2mp/  platform/  srcds_win64.exe / srcds_linux64   from SteamCMD
+   hidden/                                                          Hidden: Source Beta 4b
+   hidden2013/                                                      Hidden: Rebuild
    ```
 
 ## Windows
@@ -51,10 +49,10 @@ mkdir -p ~/.steam/sdk64
 ln -s /path/to/steamcmd/linux64/steamclient.so ~/.steam/sdk64/steamclient.so
 ```
 
-Then start the server from anywhere:
+Then start the server from the server's folder:
 
 ```
-/path/to/server/srcds_linux64 -console -game hidden2013 +maxplayers 12 +map hdn_docks
+LD_LIBRARY_PATH="$PWD/bin/linux64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ./srcds_linux64 -console -game hidden2013 +maxplayers 12 +map hdn_docks
 ```
 
 ## Pterodactyl

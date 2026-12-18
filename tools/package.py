@@ -8,9 +8,8 @@ Makes, in dist/:
                                                         folder outside sourcemods (the launcher app
                                                         installs this, next to Beta 4b's hidden/)
   hidden2013-<version>-<platform>-server.<zip|tar.gz>   for the folder of Source SDK Base 2013
-                                                        Dedicated Server (SteamCMD 244310): the
-                                                        64-bit launcher it lacks and hidden2013/
-                                                        with the dedicated server library
+                                                        Dedicated Server (SteamCMD 244310):
+                                                        hidden2013/ with the dedicated server library
   hidden2013-<version>-<...>-symbols.<zip|tar.gz>       debug information (.pdb, or .dbg split from
                                                         the .so files), for crash stacks
 
@@ -59,14 +58,13 @@ PLATFORMS = {
                          "root": [(ROOT / "game" / "hidden2013_linux64", "hidden2013_linux64"),
                                   (ROOT / "game" / "bin" / "linux64" / "libsteam_api.so", "bin/linux64/libsteam_api.so"),
                                   (ROOT / "tools" / "lowercase_beta4b.sh", "hidden2013/lowercase_beta4b.sh")]},
-    # SteamCMD's dedicated server has 64-bit engine libraries but only 32-bit launchers; on Linux it
-    # also lacks the 64-bit Steamworks library, and loads the game's server_srv.so.
+    # SteamCMD's dedicated server (app 244310) ships srcds_win64.exe and srcds_linux64; on Linux it
+    # loads server_srv.so.
     "windows-server": {"bin": "x64", "libs": ["server.dll"], "symbols": ".pdb", "archive": "zip",
-                       "shaders": False, "root": [(ROOT / "game" / "srcds_win64.exe", "srcds_win64.exe")]},
+                       "shaders": False, "root": []},
     "linux-server": {"bin": "linux64", "libs": ["server_srv.so"], "symbols": ".dbg", "archive": "tar.gz",
                      "shaders": False,
-                     "root": [(ROOT / "game" / "srcds_linux64", "srcds_linux64"),
-                              (ROOT / "src" / "lib" / "public" / "linux64" / "libsteam_api.so",
+                     "root": [(ROOT / "src" / "lib" / "public" / "linux64" / "libsteam_api.so",
                                "bin/linux64/libsteam_api.so"),
                               (ROOT / "tools" / "lowercase_beta4b.sh", "hidden2013/lowercase_beta4b.sh"),
                               (ROOT / "tools" / "hidden_update.sh", "hidden_update.sh")]},
@@ -90,7 +88,7 @@ def split_debug_info(lib, dbg):
 
 
 # Files other than libraries that get the executable bit in tars.
-EXECUTABLES = {"srcds_linux64", "hidden2013_linux64", "lowercase_beta4b.sh", "hidden_update.sh"}
+EXECUTABLES = {"hidden2013_linux64", "lowercase_beta4b.sh", "hidden_update.sh"}
 
 
 def write_archive(path, kind, root, files):

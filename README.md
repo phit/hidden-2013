@@ -50,7 +50,6 @@ lists the built-in plugins.
 | `src/game/client/client_hidden.vpc`, `src/game/server/server_hidden.vpc` | Client and server projects (HL2MP plus `HIDDEN` define) |
 | `src/game/{client,server,shared}/hidden/` | Hidden game code |
 | `game/hidden2013/` | The mod folder the game runs from |
-| `src/srcds_hidden/` | The 64-bit dedicated server launchers |
 | `web/` | The project site (GitHub Pages) |
 | `branding/` | Logo, banner and icons, and the script that builds them |
 | `tools/` | Build, packaging and asset scripts |
