@@ -20,15 +20,23 @@ if [[ "$mode" != "debug" && "$mode" != "release" ]]; then
     echo "Usage: $0 [debug|release]"
     exit 1
 fi
-export VPC_NINJA_BUILD_MODE="$mode"
 
-solution_out="_vpc_/ninja/hidden_$VPC_NINJA_BUILD_MODE"
-
-if [[ ! -e "$solution_out.ninja" ]]; then
-    devtools/bin/vpc /hidden /linux64 /ninja /define:SOURCESDK +game +game_shader_generic_hidden /mksln "$solution_out"
+# The generated build compiles through ccache, which keeps its cache under $HOME. sdk_container
+# mounts one from the host; run directly in a container (CI, podman --userns=keep-id) $HOME may
+# not be writable, so keep it next to the build files instead.
+if [[ -z "${CCACHE_DIR:-}" ]]; then
+    export CCACHE_DIR="$PWD/_vpc_/ccache"
 fi
 
-ninja -f "$solution_out.ninja" -j"$(nproc)"
+# VPC writes one build directory per mode, <solution>_debug and <solution>_release.
+solution_out="_vpc_/hidden"
+build_dir="${solution_out}_$mode"
+
+if [[ ! -e "$build_dir/build.ninja" ]]; then
+    devtools/bin/vpc /hidden /linux64 /ninja /define:SOURCESDK +game +game_shader_generic_hidden /nosrcctl /mksln "$solution_out"
+fi
+
+ninja -C "$build_dir" -j"$(nproc)"
 
 # The dedicated server loads server_srv.so, built with /dedicated: it links the dedicated server's
 # libtier0_srv.so and libvstdlib_srv.so and the _srv static libraries, and loads _srv modules.
@@ -39,13 +47,14 @@ for lib in libtier0.so libvstdlib.so choreoobjects.a dmxloader.a particles.a tie
     cp -u "$libdir/$lib" "$libdir/${lib%.*}_srv.${lib##*.}"
 done
 
-dedicated_out="_vpc_/ninja/hidden_dedicated_$VPC_NINJA_BUILD_MODE"
+dedicated_out="_vpc_/hidden_dedicated"
+dedicated_dir="${dedicated_out}_$mode"
 
-if [[ ! -e "$dedicated_out.ninja" ]]; then
-    devtools/bin/vpc /hidden /linux64 /ninja /define:SOURCESDK /dedicated +server +tier1 +mathlib /mksln "$dedicated_out"
+if [[ ! -e "$dedicated_dir/build.ninja" ]]; then
+    devtools/bin/vpc /hidden /linux64 /ninja /define:SOURCESDK /dedicated +server +tier1 +mathlib +protobuf +protoc /nosrcctl /mksln "$dedicated_out"
 fi
 
-ninja -f "$dedicated_out.ninja" -j"$(nproc)"
+ninja -C "$dedicated_dir" -j"$(nproc)"
 
 # The 64-bit launcher SteamCMD's dedicated server lacks (srcds_hidden/srcds_main.cpp).
 g++ -O2 -Wall -o ../game/srcds_linux64 srcds_hidden/srcds_main.cpp -ldl
